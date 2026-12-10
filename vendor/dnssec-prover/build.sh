@@ -35,12 +35,22 @@ if [ "$lock_wb" != "$WASM_BINDGEN" ]; then
   exit 1
 fi
 
-cp "$here/Cargo.lock" "$src/wasmpack/Cargo.lock"
+# rustc hashes its flags into every symbol name, and the path remaps below are flags. So the
+# build runs from one fixed path on every machine, with its own crate cache, which keeps the
+# flags and therefore the output identical everywhere.
+build=/tmp/satprobe-wasm-build
+if [ -e "$build" ] && [ ! -O "$build" ]; then
+  echo "$build exists and belongs to another user. Refusing to build." >&2
+  exit 1
+fi
+mkdir -p -m 700 "$build"
+rm -rf "$build/src"
+cp -R "$src" "$build/src"
+cp "$here/Cargo.lock" "$build/src/wasmpack/Cargo.lock"
 (
-  cd "$src/wasmpack"
-  # Reproducible paths in the binary, whatever the checkout location.
-  # rustc applies the last matching remap, so the most specific path goes last.
-  RUSTFLAGS="--remap-path-prefix=$HOME=/home --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo --remap-path-prefix=$src=/dnssec-prover" \
+  cd "$build/src/wasmpack"
+  CARGO_HOME=$build/cargo \
+    RUSTFLAGS="--remap-path-prefix=$build/cargo=/cargo --remap-path-prefix=$build/src=/dnssec-prover" \
     cargo build --locked --release --target wasm32-unknown-unknown
 )
 
@@ -51,7 +61,7 @@ fi
 
 rm -rf "$out"
 "$bindgen" --target web --out-dir "$out" \
-  "$src/wasmpack/target/wasm32-unknown-unknown/release/dnssec_prover_wasm.wasm"
+  "$build/src/wasmpack/target/wasm32-unknown-unknown/release/dnssec_prover_wasm.wasm"
 
 echo "Built $out:"
 sha256sum "$out"/*.wasm

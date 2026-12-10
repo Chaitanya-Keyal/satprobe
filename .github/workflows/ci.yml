@@ -24,7 +24,6 @@ jobs:
         run: |
           vendor/dnssec-prover/build.sh
           first=$(sha256sum src/wasm/dnssec_prover_wasm_bg.wasm | cut -d' ' -f1)
-          rm -rf vendor/dnssec-prover/.cache/dnssec-prover-*/wasmpack/target
           vendor/dnssec-prover/build.sh
           second=$(sha256sum src/wasm/dnssec_prover_wasm_bg.wasm | cut -d' ' -f1)
           echo "wasm sha256: $first"
