@@ -4,7 +4,7 @@ import { writeFile } from 'node:fs/promises';
 import { probe } from '../core/probe.js';
 import { DecodeError } from '../core/errors.js';
 import { DohError } from '../core/dns/doh.js';
-import type { Check, Level, Report, SchemeStatus } from '../core/report.js';
+import type { Check, Detail, Level, Report, SchemeStatus } from '../core/report.js';
 import { loadWasm } from './wasm.js';
 import { decodeAny } from '../core/decode.js';
 import { fetchInvoice } from '../core/web/invoice.js';
@@ -63,11 +63,17 @@ const TITLE = {
   nostr: 'Nostr'
 } as const;
 
+/** Long keys and offers are cut in the middle on screen; --json keeps them whole. */
+function clip(d: Detail): string {
+  if (!d.mono || d.value.length <= 72) return d.value;
+  return `${d.value.slice(0, 40)}…${d.value.slice(-24)}`;
+}
+
 export function renderChecks(checks: Check[]): string {
   const lines: string[] = [];
   for (const c of checks) {
     lines.push(`  ${LABEL[c.level]}  ${c.message}  ${dim(c.id)}`);
-    for (const d of c.details ?? []) lines.push(`        ${dim(`${d.label}:`)} ${d.value}`);
+    for (const d of c.details ?? []) lines.push(`        ${dim(`${d.label}:`)} ${clip(d)}`);
     if (c.fix) lines.push(`        ${bold('Fix:')} ${c.fix}`);
   }
   return lines.join('\n');

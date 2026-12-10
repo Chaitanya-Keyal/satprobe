@@ -44,10 +44,6 @@ const net = (n: string): Net => (n === 'mainnet' ? 'mainnet' : n === 'liquidv1' 
 const when = (unix: number | bigint): string =>
   new Date(Number(unix) * 1000).toISOString().replace('.000Z', 'Z');
 
-function shorten(s: string, keep = 24): string {
-  return s.length <= keep * 2 + 1 ? s : `${s.slice(0, keep)}…${s.slice(-keep)}`;
-}
-
 const reason = (e: unknown): string =>
   e instanceof DecodeError ? e.message : 'Could not be decoded.';
 
@@ -75,7 +71,7 @@ export function checkPayment(
   } catch (e) {
     checks.push(
       check('uri.parse', 'fail', `The record is not a valid bitcoin: URI. ${reason(e)}`, {
-        details: [{ label: 'Value', value: shorten(value, 60), mono: true }]
+        details: [{ label: 'Value', value: value, mono: true }]
       })
     );
     return { checks };
@@ -85,7 +81,7 @@ export function checkPayment(
     check('uri.parse', 'pass', 'The record is a valid bitcoin: URI.', {
       details: [
         { label: 'Address part', value: uri.address || '(empty)', mono: uri.address !== '' },
-        ...uri.params.map((p) => ({ label: p.key, value: shorten(p.value), mono: true }))
+        ...uri.params.map((p) => ({ label: p.key, value: p.value, mono: true }))
       ]
     })
   );
@@ -231,7 +227,7 @@ export function checkPayment(
     } catch (e) {
       checks.push(
         check('sp.decode', 'fail', `The Silent Payments address is not valid. ${reason(e)}`, {
-          details: [{ label: 'Value', value: shorten(p.value), mono: true }]
+          details: [{ label: 'Value', value: p.value, mono: true }]
         })
       );
     }
@@ -256,7 +252,7 @@ export function checkPayment(
     } catch (e) {
       checks.push(
         check('offer.decode', 'fail', `The offer can't be decoded. ${reason(e)}`, {
-          details: [{ label: 'Offer', value: shorten(first.value), mono: true }]
+          details: [{ label: 'Offer', value: first.value, mono: true }]
         })
       );
     }
