@@ -6,6 +6,7 @@
 
   const nav = [
     { href: '/docs', label: 'Docs' },
+    { href: '/cli', label: 'CLI' },
     { href: '/privacy', label: 'Privacy' }
   ];
 </script>

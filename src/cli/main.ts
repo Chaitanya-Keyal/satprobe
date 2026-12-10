@@ -6,31 +6,11 @@ import { DecodeError } from '../core/errors.js';
 import { DohError } from '../core/dns/doh.js';
 import type { Check, Detail, Level, Report, SchemeStatus } from '../core/report.js';
 import { loadWasm } from './wasm.js';
+import { HELP } from './usage.js';
 import { decodeAny } from '../core/decode.js';
 import { fetchInvoice } from '../core/web/invoice.js';
 import { fetchZapInvoice } from '../core/web/zap.js';
 import { lnaddrUrl } from '../core/checks/lnaddr.js';
-
-const HELP = `satprobe: check a Bitcoin payment name (BIP 353), Lightning Address and Nostr name.
-
-Usage:
-  satprobe <user@domain>          look up and check a name
-  satprobe decode <string>        decode an offer, invoice, SP address, bitcoin: URI, LNURL or npub
-
-Options:
-  --no-web                        skip the Lightning Address and Nostr checks (DNS only)
-  --resolver <name|url>           google (default), cloudflare, or an https DoH URL
-  --json                          print the report as JSON
-  --proof <file>                  save the DNSSEC proof (RFC 9102) to a file
-  --strict                        warnings count as failures
-  --fetch-invoice                 also ask the Lightning Address for an invoice (never paid)
-  --fetch-zap-invoice             also ask for a zap invoice, signed with a throwaway key
-  --amount <sats>                 amount for those invoices (default: the minimum allowed)
-  -h, --help                      show this help
-  -v, --version                   show the version
-
-Exit codes: 0 passed, 1 failed (or warned with --strict), 2 bad arguments, 3 network error.
-`;
 
 const color = process.stdout.isTTY && !process.env.NO_COLOR;
 const paint = (code: string) => (s: string) => (color ? `\x1b[${code}m${s}\x1b[0m` : s);
