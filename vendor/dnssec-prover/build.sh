@@ -60,7 +60,9 @@ if [ ! -x "$bindgen" ] || [ "$("$bindgen" --version)" != "wasm-bindgen $WASM_BIN
 fi
 
 rm -rf "$out"
-"$bindgen" --target web --out-dir "$out" \
+# The name section holds symbol hashes that depend on the build machine's CPU (through
+# proc macros), and the producers section holds tool versions. Neither is needed to run.
+"$bindgen" --target web --remove-name-section --remove-producers-section --out-dir "$out" \
   "$build/src/wasmpack/target/wasm32-unknown-unknown/release/dnssec_prover_wasm.wasm"
 
 echo "Built $out:"
