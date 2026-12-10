@@ -1,6 +1,6 @@
 {
   "name": "satprobe",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Check a Bitcoin payment name (BIP 353), Lightning Address and Nostr name, and see why one fails.",
   "license": "MIT",
   "type": "module",
@@ -19,7 +19,7 @@
     "bolt12"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=20.16"
   },
   "bin": {
     "satprobe": "dist/cli/main.js"
@@ -41,7 +41,8 @@
     "test:live": "SATPROBE_LIVE=1 bun test test/live",
     "check": "tsc -p tsconfig.json --noEmit",
     "format": "prettier --write .",
-    "lint": "prettier --check . && eslint ."
+    "lint": "prettier --check . && eslint .",
+    "prepublishOnly": "bun run build"
   },
   "dependencies": {
     "@noble/curves": "2.5.0",

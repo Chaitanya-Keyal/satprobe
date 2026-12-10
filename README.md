@@ -2,8 +2,6 @@
 
 Check everything at an address like `alice@example.com`: the Bitcoin payment name (BIP 353), the Lightning Address and the Nostr name. See what each one points to and, when something fails, why and how to fix it.
 
-> Not released yet. The design is in [docs/SPEC.md](docs/SPEC.md).
-
 - **BIP 353:** looks up the DNS record, verifies the DNSSEC signatures on your machine with [dnssec-prover](https://git.bitcoin.ninja/index.cgi?p=dnssec-prover), and decodes the BOLT12 offer, Silent Payments address and on-chain address. When a name fails, it names the broken step: for example a missing DS record at the registrar, with the exact DS value to add.
 - **Lightning Address:** checks the `/.well-known/lnurlp` endpoint, and can fetch an invoice (never paid) to confirm it commits to the right description.
 - **Nostr (NIP-05):** checks the `/.well-known/nostr.json` entry and the zap setup.

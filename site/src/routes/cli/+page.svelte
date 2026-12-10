@@ -20,7 +20,7 @@
 <div class="max-w-prose pt-8 sm:pt-14">
   <h1 class="text-2xl font-semibold tracking-tight">Command line</h1>
   <p class="mt-2 text-muted-foreground">
-    The same checks from a terminal, with the same requests. Needs Node.js 20 or later.
+    The same checks from a terminal, with the same requests. Needs Node.js 20.16 or later.
   </p>
 
   <div class="mt-6 flex items-center gap-2 rounded-lg border bg-card px-4 py-3">
