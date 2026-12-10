@@ -34,7 +34,7 @@ export const check = (
   id: string,
   level: Level,
   message: string,
-  extra: { details?: Detail[]; fix?: string } = {}
+  extra: { details?: Detail[] } = {}
 ): Check => ({ id, scheme: 'lnaddr', level, message, ...extra });
 
 export const sats = (msat: bigint): string =>
@@ -138,15 +138,12 @@ export function invoiceDetails(invoice: Invoice): Detail[] {
 
 export function amountCheck(id: string, invoice: Invoice, amountMsat: bigint): Check {
   if (invoice.amountMsat === undefined)
-    return check(id, 'fail', `The invoice has no amount; ${sats(amountMsat)} was asked for.`, {
-      fix: 'Put the requested amount in the invoice; wallets compare the two before paying (LUD-06).'
-    });
+    return check(id, 'fail', `The invoice has no amount; ${sats(amountMsat)} was asked for.`);
   if (invoice.amountMsat !== amountMsat)
     return check(
       id,
       'fail',
-      `The invoice is for ${sats(invoice.amountMsat)}, but ${sats(amountMsat)} was asked for. Wallets refuse to pay it.`,
-      { fix: 'Create the invoice for exactly the `amount` query parameter (LUD-06).' }
+      `The invoice is for ${sats(invoice.amountMsat)}, but ${sats(amountMsat)} was asked for. Wallets refuse to pay it.`
     );
   return check(id, 'pass', `The invoice is for ${sats(amountMsat)}, the amount asked for.`);
 }
@@ -199,8 +196,7 @@ export async function fetchInvoice(
       : check(
           'invoice.network',
           'fail',
-          `The invoice is for ${invoice.network}, not mainnet. Mainnet wallets can't pay it.`,
-          { fix: 'Point the Lightning Address at a node running on mainnet.' }
+          `The invoice is for ${invoice.network}, not mainnet. Mainnet wallets can't pay it.`
         )
   );
   return { checks, url, pr, invoice };
@@ -213,8 +209,6 @@ export async function fetchInvoice(
 function descriptionHashCheck(invoice: Invoice, metadata: string): Check {
   const id = 'invoice.description-hash';
   const expected = sha256(utf8(metadata));
-  const fix =
-    'Create the invoice with a description hash of sha256 of the exact "metadata" string the Lightning Address returns, byte for byte (LUD-06).';
   if (!invoice.descriptionHash) {
     return check(
       id,
@@ -224,8 +218,7 @@ function descriptionHashCheck(invoice: Invoice, metadata: string): Check {
         details: [
           { label: 'Description', value: (invoice.description ?? '').slice(0, 300) },
           { label: 'Expected hash', value: toHex(expected), mono: true }
-        ],
-        fix
+        ]
       }
     );
   }
@@ -242,8 +235,7 @@ function descriptionHashCheck(invoice: Invoice, metadata: string): Check {
       details: [
         { label: 'Invoice hash', value: toHex(invoice.descriptionHash), mono: true },
         { label: 'sha256(metadata)', value: toHex(expected), mono: true }
-      ],
-      fix
+      ]
     }
   );
 }
@@ -257,16 +249,20 @@ function expiryCheck(invoice: Invoice, now: Date): Check {
     { label: 'Expiry', value: `${invoice.expiry} seconds after creation` }
   ];
   if (left <= 0)
-    return check(id, 'warn', `The invoice had already expired when it arrived (${iso(at)}).`, {
-      details,
-      fix: "Check the server's clock, and create invoices with an expiry of at least a few minutes."
-    });
+    return check(
+      id,
+      'warn',
+      `The invoice had already expired when it arrived (${iso(at)}). The server's clock may be wrong.`,
+      {
+        details
+      }
+    );
   if (left < SHORT_EXPIRY_SECONDS)
     return check(
       id,
       'warn',
       `The invoice expires ${left} seconds after it arrived, too soon for many payments to finish.`,
-      { details, fix: 'Create invoices with an expiry of at least a few minutes.' }
+      { details }
     );
   return check(id, 'info', `The invoice can be paid for ${formatDuration(left)}.`, { details });
 }

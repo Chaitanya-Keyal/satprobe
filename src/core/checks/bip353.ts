@@ -44,7 +44,7 @@ const check = (
   id: string,
   level: Level,
   message: string,
-  extra: { details?: Detail[]; fix?: string } = {}
+  extra: { details?: Detail[] } = {}
 ): Check => ({
   id,
   scheme: 'bip353',
@@ -119,7 +119,6 @@ interface ZoneFinding {
   id: string;
   message: string;
   details?: Detail[];
-  fix?: string;
 }
 
 interface Walk {
@@ -160,17 +159,15 @@ function signatureProblems(
   if (x.w.status === 'expired') {
     return {
       id: 'dnssec.rrsig-window',
-      message: `The signature on ${what} ended on ${when(x.w.expiration)}.`,
-      details,
-      fix: "Your DNS host has stopped re-signing the zone. Contact them, or turn DNSSEC off and on again at the host. If those dates look right, check your computer's clock."
+      message: `The signature on ${what} ended on ${when(x.w.expiration)}. This usually means the DNS host has stopped re-signing the zone.`,
+      details
     };
   }
   if (x.w.status === 'not-yet-valid') {
     return {
       id: 'dnssec.rrsig-window',
-      message: `The signature on ${what} only starts on ${when(x.w.inception)}.`,
-      details,
-      fix: "Check your computer's clock. If it is right, the DNS host is signing with a clock set in the future."
+      message: `The signature on ${what} only starts on ${when(x.w.inception)}. Either this device's clock is behind, or the DNS host's clock is ahead.`,
+      details
     };
   }
   return {
@@ -199,8 +196,7 @@ export async function walkChain(query: Query, zone: string, now: number): Promis
         walk.findings.push({
           id: 'dnssec.algorithms',
           message: `${bare(current)} uses ${algorithmName(k.data.algorithm)}${bits ? ` with a ${bits}-bit key` : ''}, which BIP 353 does not accept.`,
-          details: [{ label: 'Key tag', value: String(keyTag(k.rdata)) }],
-          fix: 'Ask your DNS host to sign with ECDSA P-256 (algorithm 13) or Ed25519 (algorithm 15).'
+          details: [{ label: 'Key tag', value: String(keyTag(k.rdata)) }]
         });
         return walk;
       }
@@ -240,15 +236,13 @@ export async function walkChain(query: Query, zone: string, now: number): Promis
       if (keys.length === 0) {
         walk.findings.push({
           id: 'dnssec.zone-signed',
-          message: `${bare(current)} is not signed with DNSSEC.`,
-          fix: 'Turn on DNSSEC at your DNS host, then add the DS record it gives you at your registrar.'
+          message: `${bare(current)} is not signed with DNSSEC.`
         });
       } else {
         walk.findings.push({
           id: 'dnssec.ds-present',
           message: `${bare(current)} is signed, but ${bare(parent)} has no DS record for it.`,
-          details: wanted.map((w) => ({ label: 'DS to add', value: w, mono: true })),
-          fix: `If you turned on DNSSEC in the last day or two, wait. Otherwise add this DS at your registrar: ${wanted[0] ?? '(see your DNS host)'}`
+          details: wanted.map((w) => ({ label: 'DS that would match', value: w, mono: true }))
         });
       }
       return walk;
@@ -265,7 +259,7 @@ export async function walkChain(query: Query, zone: string, now: number): Promis
       const tags = ds.map((d) => (d.data.type === 'DS' ? d.data.keyTag : 0)).join(', ');
       walk.findings.push({
         id: 'dnssec.ds-matches',
-        message: `The DS at ${bare(parent)} (key ${tags}) does not match any key ${bare(current)} uses now.`,
+        message: `The DS at ${bare(parent)} (key ${tags}) does not match any key ${bare(current)} uses now. This usually happens after moving to a new DNS host.`,
         details: [
           ...ds.map((d) => ({
             label: 'DS published',
@@ -273,8 +267,7 @@ export async function walkChain(query: Query, zone: string, now: number): Promis
             mono: true
           })),
           ...wanted.map((w) => ({ label: 'DS expected', value: w, mono: true }))
-        ],
-        fix: `This usually happens after moving to a new DNS host. Replace the DS at your registrar with: ${wanted[0] ?? '(see your DNS host)'}`
+        ]
       });
       return walk;
     }
@@ -376,8 +369,7 @@ export async function checkBip353(recordName: string, opts: Bip353Options): Prom
           'fail',
           `The record is at ${bare(found)}, not at ${bare(recordName)}.`,
           {
-            details,
-            fix: `Move the TXT record to ${bare(recordName)}.`
+            details
           }
         )
       );
@@ -404,8 +396,7 @@ export async function checkBip353(recordName: string, opts: Bip353Options): Prom
             label: `Record ${i + 1}`,
             value: t.data.type === 'TXT' ? t.data.text.slice(0, 120) : '',
             mono: true
-          })),
-          fix: 'Delete all but one of these records.'
+          }))
         }
       )
     );
@@ -451,8 +442,7 @@ export async function checkBip353(recordName: string, opts: Bip353Options): Prom
     checks.push(
       hygiene.length
         ? check('txt.hygiene', 'fail', hygiene[0]!, {
-            details: hygiene.slice(1).map((h) => ({ label: 'Also', value: h })),
-            fix: 'Edit the record so the value is exactly the bitcoin: URI, with no quotes, spaces or line breaks.'
+            details: hygiene.slice(1).map((h) => ({ label: 'Also', value: h }))
           })
         : check('txt.hygiene', 'pass', 'The value has no stray quotes, spaces or line breaks.')
     );
@@ -527,8 +517,7 @@ export async function checkBip353(recordName: string, opts: Bip353Options): Prom
   if (first) {
     checks.push(
       check(first.id, 'fail', first.message, {
-        details: [...(first.details ?? []), ...resolverNote],
-        ...(first.fix ? { fix: first.fix } : {})
+        details: [...(first.details ?? []), ...resolverNote]
       })
     );
   } else {
@@ -588,12 +577,9 @@ export async function checkBip353(recordName: string, opts: Bip353Options): Prom
         'fail',
         first
           ? 'dnssec-prover could not verify the record, for the reason above.'
-          : 'dnssec-prover could not verify the record, and the step-by-step check found no broken link.',
+          : 'dnssec-prover could not verify the record, and the step-by-step check found no broken link. This may be a satprobe bug.',
         {
-          details: [{ label: 'dnssec-prover', value: why }, ...(first ? [] : resolverNote)],
-          ...(first
-            ? {}
-            : { fix: 'This may be a satprobe bug. Please open an issue with the proof below.' })
+          details: [{ label: 'dnssec-prover', value: why }, ...(first ? [] : resolverNote)]
         }
       )
     );
@@ -610,9 +596,7 @@ export async function checkBip353(recordName: string, opts: Bip353Options): Prom
   );
   if (ttl > DAY) {
     checks.push(
-      check('ttl.long', 'warn', `Changes take up to ${duration(ttl)} to reach every wallet.`, {
-        fix: 'Lower the TTL on the record to an hour (3600) or less.'
-      })
+      check('ttl.long', 'warn', `Changes take up to ${duration(ttl)} to reach every wallet.`)
     );
   }
 

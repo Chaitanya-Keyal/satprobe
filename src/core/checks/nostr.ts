@@ -21,7 +21,7 @@ const check = (
   id: string,
   level: Level,
   message: string,
-  extra: { details?: Detail[]; fix?: string } = {}
+  extra: { details?: Detail[] } = {}
 ): Check => ({
   id: `nostr.${id}`,
   scheme: 'nostr',
@@ -93,8 +93,7 @@ export async function checkNostr(
           details: [
             { label: 'Asked', value: url, mono: true },
             { label: 'Redirected to', value: res.url, mono: true }
-          ],
-          fix: 'Serve nostr.json directly at the URL above, without a redirect.'
+          ]
         }
       )
     );
@@ -113,10 +112,7 @@ export async function checkNostr(
         : check(
             'cors',
             'fail',
-            "The server does not send `Access-Control-Allow-Origin: *`, so web clients can't read this name.",
-            {
-              fix: 'Send `Access-Control-Allow-Origin: *` on /.well-known/nostr.json (NIP-05).'
-            }
+            "The server does not send `Access-Control-Allow-Origin: *`, so web clients can't read this name."
           )
     );
   }
@@ -139,10 +135,16 @@ export async function checkNostr(
   }
   if (typeof entry !== 'string' || !isXOnlyPubkey(entry)) {
     checks.push(
-      check('shape', 'fail', `The key for "${user}" is not a valid Nostr public key.`, {
-        details: [{ label: 'Value', value: String(entry).slice(0, 100), mono: true }],
-        fix: 'Use the 64-character hex form of the public key, not the npub.'
-      })
+      check(
+        'shape',
+        'fail',
+        typeof entry === 'string' && entry.startsWith('npub1')
+          ? `The key for "${user}" is an npub. nostr.json needs the 64-character hex form.`
+          : `The key for "${user}" is not a valid Nostr public key.`,
+        {
+          details: [{ label: 'Value', value: String(entry).slice(0, 100), mono: true }]
+        }
+      )
     );
     return { checks, exists: true };
   }
@@ -159,8 +161,7 @@ export async function checkNostr(
           'warn',
           `The key for "${user}" is upper-case hex; NIP-05 requires lower case.`,
           {
-            details,
-            fix: 'Write the key in lower-case hex.'
+            details
           }
         )
   );

@@ -44,8 +44,4 @@
   <main id="main" class="flex-1 pb-16">
     {@render children()}
   </main>
-
-  <footer class="border-t py-6 text-xs text-muted-foreground">
-    Runs in your browser. No accounts, no tracking. MIT licensed.
-  </footer>
 </div>

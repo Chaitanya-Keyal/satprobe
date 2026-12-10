@@ -28,7 +28,7 @@ const check = (
   id: Id,
   level: Level,
   message: string,
-  extra: { details?: Detail[]; fix?: string } = {}
+  extra: { details?: Detail[] } = {}
 ): Check => ({
   id,
   scheme: 'bip353',
@@ -92,18 +92,13 @@ export function checkPayment(
       check(
         'uri.req-params',
         'fail',
-        `Wallets must refuse this URI: it requires "${required[0]!.key}", which no standard defines.`,
-        {
-          fix: `Remove "${required[0]!.key}" from the record, or drop the "req-" prefix if wallets may ignore it.`
-        }
+        `Wallets must refuse this URI: it requires "${required[0]!.key}", which no standard defines.`
       )
     );
   }
   for (const key of repeatedSingleKeys(uri)) {
     checks.push(
-      check('uri.parse', 'fail', `"${key}" appears more than once, which BIP 321 does not allow.`, {
-        fix: `Keep one "${key}" parameter.`
-      })
+      check('uri.parse', 'fail', `"${key}" appears more than once, which BIP 321 does not allow.`)
     );
   }
 
@@ -137,11 +132,7 @@ export function checkPayment(
       addr.network !== expected &&
       !(expected === 'testnet' && addr.network === 'testnet')
     ) {
-      checks.push(
-        check('uri.onchain', 'fail', `"${key}=" holds a ${addr.network} address.`, {
-          fix: `Use the "${addr.network === 'mainnet' ? 'bc' : addr.network === 'regtest' ? 'bcrt' : 'tb'}" key for this address.`
-        })
-      );
+      checks.push(check('uri.onchain', 'fail', `"${key}=" holds a ${addr.network} address.`));
       continue;
     }
     const details: Detail[] = [
@@ -156,8 +147,7 @@ export function checkPayment(
         'warn',
         'The record has a fixed on-chain address, so every payer reuses it and payments can be linked together.',
         {
-          details,
-          fix: 'Remove the on-chain address and rely on the offer or a Silent Payments address, or rotate it after each payment and keep the TTL short.'
+          details
         }
       )
     );
@@ -173,7 +163,9 @@ export function checkPayment(
         check(
           'uri.lightning-bolt11',
           'warn',
-          'The record holds a BOLT11 invoice, which can be paid once and expires.',
+          exp * 1000 < now.getTime()
+            ? 'The record holds a BOLT11 invoice, which has already expired.'
+            : 'The record holds a BOLT11 invoice, which can be paid once and expires.',
           {
             details: [
               { label: 'Expires', value: when(exp) },
@@ -181,11 +173,7 @@ export function checkPayment(
                 label: 'Amount',
                 value: inv.amountMsat === undefined ? 'any amount' : `${inv.amountMsat} msat`
               }
-            ],
-            fix:
-              exp * 1000 < now.getTime()
-                ? 'This invoice has already expired. Replace it with a BOLT12 offer ("lno=").'
-                : 'Use a BOLT12 offer ("lno="), which can be paid many times.'
+            ]
           }
         )
       );
@@ -265,9 +253,7 @@ export function checkPayment(
           'pass',
           `The record has ${methods} payment method${methods === 1 ? '' : 's'} wallets can use.`
         )
-      : check('uri.known-method', 'fail', 'The record has no payment method wallets know.', {
-          fix: 'Add a BOLT12 offer ("lno="), a Silent Payments address ("sp=") or an on-chain address.'
-        })
+      : check('uri.known-method', 'fail', 'The record has no payment method wallets know.')
   );
 
   const nets = new Set(networks.map((n) => n.net));
@@ -341,21 +327,14 @@ export function offerChecks(
     const expiry = Number(offer.absoluteExpiry);
     const nowS = Math.floor(now.getTime() / 1000);
     if (expiry <= nowS) {
-      checks.push(
-        check('offer.expiry-vs-ttl', 'fail', `The offer expired on ${when(expiry)}.`, {
-          fix: 'Publish a new offer, ideally one without an expiry.'
-        })
-      );
+      checks.push(check('offer.expiry-vs-ttl', 'fail', `The offer expired on ${when(expiry)}.`));
     } else if (maxCacheTtl !== undefined && nowS + maxCacheTtl > expiry) {
       const room = expiry - nowS;
       checks.push(
         check(
           'offer.expiry-vs-ttl',
           'fail',
-          `The offer expires on ${when(expiry)}, but wallets may cache this record until ${when(nowS + maxCacheTtl)}.`,
-          {
-            fix: `Lower the TTL below ${room} seconds, or use an offer without an expiry.`
-          }
+          `The offer expires on ${when(expiry)}, but wallets may cache this record until ${when(nowS + maxCacheTtl)}.`
         )
       );
     } else {

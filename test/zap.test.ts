@@ -183,7 +183,6 @@ describe('fetchZapInvoice', () => {
       'sha256(zap request)',
       'sha256(metadata)'
     ]);
-    expect(c?.fix).toContain('exactly as received');
     // The rest of the invoice is fine.
     expect(byId(r.checks)['zap.amount']?.level).toBe('pass');
   });

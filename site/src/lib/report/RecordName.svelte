@@ -5,6 +5,6 @@
 
 <!-- <wbr> lets narrow screens wrap at the dots instead of inside a label. -->
 <p class="font-mono text-sm break-normal text-muted-foreground">
-  <span class="sr-only">Looks up </span><span class="text-foreground">{user}</span><wbr
-  />.user<wbr />._bitcoin-payment<wbr /><span class="text-foreground">.{domain}</span>
+  <span class="sr-only">Looks up </span><span class="text-foreground">{user}</span><wbr />.user<wbr
+  />._bitcoin-payment<wbr /><span class="text-foreground">.{domain}</span>
 </p>

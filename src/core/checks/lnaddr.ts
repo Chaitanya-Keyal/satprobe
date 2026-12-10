@@ -36,7 +36,7 @@ const check = (
   id: string,
   level: Level,
   message: string,
-  extra: { details?: Detail[]; fix?: string } = {}
+  extra: { details?: Detail[] } = {}
 ): Check => ({ id: `lnaddr.${id}`, scheme: 'lnaddr', level, message, ...extra });
 
 export function lnaddrUrl(user: string, domain: string): string {
@@ -117,10 +117,7 @@ export async function checkLnaddr(
             'fail',
             origin
               ? `The server only allows web requests from ${origin}, so most web wallets can't use this address.`
-              : "The server does not send a CORS header, so web wallets can't use this address.",
-            {
-              fix: 'Send `Access-Control-Allow-Origin: *` on this URL and on the callback (LUD-01).'
-            }
+              : "The server does not send a CORS header, so web wallets can't use this address."
           )
     );
   }
@@ -214,18 +211,13 @@ export async function checkLnaddr(
   if (metadata !== undefined) {
     checks.push(
       ids.length === 0
-        ? check('identifier', 'warn', 'The description does not name this address.', {
-            fix: `Add ["text/identifier", "${address}"] to "metadata" (LUD-16).`
-          })
+        ? check('identifier', 'warn', 'The description does not name this address.')
         : ids.some((v) => typeof v === 'string' && v.toLowerCase() === address)
           ? check('identifier', 'pass', `The description names ${address}.`)
           : check(
               'identifier',
               'warn',
-              `The description names ${String(ids[0]).slice(0, 100)}, not ${address}.`,
-              {
-                fix: `Set "text/identifier" in "metadata" to "${address}" (LUD-16).`
-              }
+              `The description names ${String(ids[0]).slice(0, 100)}, not ${address}.`
             )
     );
   }
@@ -261,8 +253,7 @@ export async function checkLnaddr(
         {
           details: [
             { label: 'nostrPubkey', value: String(o.nostrPubkey).slice(0, 100), mono: true }
-          ],
-          fix: 'Set "nostrPubkey" to the 64-character hex public key that signs zap receipts (NIP-57).'
+          ]
         }
       )
     );

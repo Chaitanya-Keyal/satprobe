@@ -1,6 +1,6 @@
 # satprobe: spec
 
-Check everything that lives at an address like `alice@example.com`: the Bitcoin payment name (BIP 353), the Lightning Address and the Nostr name. You see exactly what each one points to and, when something fails, why and how to fix it.
+Check everything that lives at an address like `alice@example.com`: the Bitcoin payment name (BIP 353), the Lightning Address and the Nostr name. You see exactly what each one points to and, when something fails, what is wrong.
 
 You paste a name. satprobe:
 
@@ -64,20 +64,9 @@ Each check has:
 - an id, used in the JSON output and as a link to its docs;
 - a level: pass, info, warn, fail or skip;
 - a one-line message;
-- details;
-- a **how to fix** line, but only when we can say exactly what to change.
+- details (exact values, such as the DS that would match your key).
 
-### Example fixes
-
-- **Missing DS:** `example.com` is signed, but `.com` has no DS for it. If you enabled DNSSEC in the last day or two, wait. Otherwise add this DS at your registrar: `2371 13 2 9F1C…E04A`. satprobe works this value out from your domain's current key.
-- **Outdated DS:** the DS at `.com` (key 40112) doesn't match any key `example.com` uses now. Replace it with `2371 13 2 9F1C…E04A`.
-- **Wrong name:** your record is at `alice._bitcoin-payment.example.com`. It must be at `alice.user._bitcoin-payment.example.com`.
-- **Two records:** two `bitcoin:` records exist at this name. Delete one; both are shown.
-- **Stray quotes:** the record value starts and ends with `"`. Remove the quotes.
-- **TTL too long for the offer:** your offer expires on 2027-01-05, but wallets may cache the record for 7 days. Lower the TTL below 2 days, or use an offer without an expiry.
-- **Expired signature:** the signature on your record ended on 2026-12-01. Your DNS host's signing has stopped; contact them, or turn DNSSEC off and on again.
-
-When we can't say exactly what to change, the check just says what's wrong.
+There are no "how to fix" lines. When the cause is known (for example a DS left over from a previous DNS host), the message says so.
 
 ### 3.1 Name (`name.*`)
 
@@ -119,7 +108,7 @@ If the walk finds nothing wrong but dnssec-prover still says invalid, the report
 - `uri.parse`: the address part (may be empty) and each parameter.
 - `uri.known-method`: at least one method wallets know: an offer (`lno`), an SP address (`sp`), an on-chain address or a `lightning` invoice.
 - `uri.req-params`: an unknown parameter starting with `req-` means wallets must refuse the URI, so this fails.
-- `uri.onchain`: the on-chain address decodes and is on mainnet. It warns that a fixed address in DNS gets reused for every payment, and suggests an offer or SP address instead.
+- `uri.onchain`: the on-chain address decodes and is on mainnet. It warns that a fixed address in DNS gets reused for every payment, and that an offer or SP address avoids this.
 - `uri.lightning-bolt11`: a BOLT11 invoice in a fixed record expires and can only be paid once, so this warns.
 - `uri.network`: every method is on the same network.
 
@@ -261,7 +250,7 @@ vendor/dnssec-prover/   pinned release tag + build script for the WASM
 - Write plainly and specifically: "The DS at .com doesn't match your key", not "Something went wrong with your DNSSEC configuration".
 - No filler and no hype. Never "real", "seamless", "powerful", "robust", "simply" or "just".
 - No exclamation marks and no emoji.
-- Say what was checked, what was found and what to change, with exact values (record names, key tags, dates).
+- Say what was checked and what was found, with exact values (record names, key tags, dates).
 - Glossary terms get a short tooltip or footnote the first time they show up in a report.
 
 **UI:**
@@ -303,7 +292,7 @@ vendor/dnssec-prover/   pinned release tag + build script for the WASM
   - BOLT11 and BOLT12 (lightning/bolts);
   - NIP-19 (npub);
   - BIP 353's proof vectors.
-- **Recorded broken setups:** one per failure in 3.2–3.3, each asserting exactly which check fails first and what fix is shown:
+- **Recorded broken setups:** one per failure in 3.2–3.3, each asserting exactly which check fails first:
   - unsigned domain;
   - missing DS;
   - outdated DS;
@@ -338,7 +327,7 @@ vendor/dnssec-prover/   pinned release tag + build script for the WASM
 1. **Scaffold:** repo, tooling, CI, and the WASM building and running in Node and the browser.
 2. **Decoders:** bech32/m, base58, BOLT12, BOLT11, SP, `bitcoin:` URIs and npub, all passing their official vectors.
 3. **Lookups:** DoH client, record and caching checks, and the dnssec-prover verdict. The CLI works end to end.
-4. **Explanations:** the step-by-step signature walk, DS values computed for fixes, and all the broken-setup fixtures.
+4. **Explanations:** the step-by-step signature walk, DS values that would match, and all the broken-setup fixtures.
 5. **Web checks:** Lightning Address, Nostr, and invoice and zap invoice fetching.
 6. **Site:** lookup page, overview and report, shareable links, proof export and the privacy page.
 7. **Release:** docs for every check, npm publish, and the site live on the custom domain.

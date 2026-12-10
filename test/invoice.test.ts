@@ -144,7 +144,6 @@ describe('fetchInvoice', () => {
     expect(c?.message).toContain('does not match the Lightning Address metadata');
     expect(detail(c, 'Invoice hash')).toBe(toHex(other));
     expect(detail(c, 'sha256(metadata)')).toBe(toHex(METADATA_HASH));
-    expect(c?.fix).toContain('byte for byte');
   });
 
   test('a plain description (d) instead of a hash warns', async () => {

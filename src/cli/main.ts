@@ -74,7 +74,6 @@ export function renderChecks(checks: Check[]): string {
   for (const c of checks) {
     lines.push(`  ${LABEL[c.level]}  ${c.message}  ${dim(c.id)}`);
     for (const d of c.details ?? []) lines.push(`        ${dim(`${d.label}:`)} ${clip(d)}`);
-    if (c.fix) lines.push(`        ${bold('Fix:')} ${c.fix}`);
   }
   return lines.join('\n');
 }

@@ -29,12 +29,6 @@
             {/each}
           </dl>
         {/if}
-        {#if check.fix}
-          <p class="mt-2 rounded-md bg-muted px-3 py-2 text-sm">
-            <span class="font-medium">Fix:</span>
-            {check.fix}
-          </p>
-        {/if}
         {#if CHECK_DOCS[check.id]}
           <a
             href="/docs/{check.id}"

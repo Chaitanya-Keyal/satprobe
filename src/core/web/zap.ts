@@ -207,8 +207,6 @@ function descriptionHashCheck(
 ): Check {
   const id = 'zap.description-hash';
   const expected = sha256(utf8(sent));
-  const fix =
-    'When the callback gets a `nostr` parameter, create the invoice with a description hash of sha256 of that parameter exactly as received, and nothing else (NIP-57).';
   if (!invoice.descriptionHash) {
     return check(
       id,
@@ -218,8 +216,7 @@ function descriptionHashCheck(
         details: [
           { label: 'Description', value: (invoice.description ?? '').slice(0, 300) },
           { label: 'sha256(zap request)', value: toHex(expected), mono: true }
-        ],
-        fix
+        ]
       }
     );
   }
@@ -244,7 +241,7 @@ function descriptionHashCheck(
       id,
       'fail',
       'The invoice commits to the Lightning Address metadata, not the zap request. The server ignores zap requests, so zaps to this address do not work in practice.',
-      { details: [...details, metadataDetail], fix }
+      { details: [...details, metadataDetail] }
     );
   }
   if (reencodings(zapRequest).some((s) => equal(got, sha256(utf8(s))))) {
@@ -253,8 +250,7 @@ function descriptionHashCheck(
       'warn',
       'The invoice commits to the zap request, but re-encoded with different spacing or key order rather than exactly as sent.',
       {
-        details,
-        fix: 'Hash the `nostr` parameter exactly as received, and put that same string in the receipt\'s "description" tag (NIP-57).'
+        details
       }
     );
   }
@@ -262,7 +258,7 @@ function descriptionHashCheck(
     id,
     'fail',
     "The invoice's description hash matches neither the zap request nor the Lightning Address metadata.",
-    { details: [...details, metadataDetail], fix }
+    { details: [...details, metadataDetail] }
   );
 }
 

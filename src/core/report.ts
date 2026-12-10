@@ -23,8 +23,6 @@ export interface Check {
   /** One line, plain and specific. */
   message: string;
   details?: Detail[];
-  /** Only set when we can say exactly what to change. */
-  fix?: string;
 }
 
 /** Overall state of one scheme, shown as one row of the overview. */

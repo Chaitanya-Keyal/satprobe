@@ -42,12 +42,11 @@ describe('checkPayment', () => {
     expect(level(checks, 'offer.expiry-vs-ttl')).toEqual(['pass']);
   });
 
-  test('offer expiring before the cache time fails with a TTL fix', () => {
+  test('offer expiring before the cache time fails', () => {
     const now = new Date('2034-12-31T12:00:00Z');
     const { checks } = checkPayment(`bitcoin:?lno=${EXPIRING}`, { now, maxCacheTtl: 86400 });
     const c = byId(checks)['offer.expiry-vs-ttl']![0]!;
     expect(c.level).toBe('fail');
-    expect(c.fix).toBe('Lower the TTL below 5400 seconds, or use an offer without an expiry.');
   });
 
   test('expired offer fails', () => {
