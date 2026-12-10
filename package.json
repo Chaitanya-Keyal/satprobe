@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "description": "Check a Bitcoin payment name (BIP 353), Lightning Address and Nostr name, and see why one fails.",
   "license": "MIT",
+  "homepage": "https://satprobe.okaybro.dev",
+  "bugs": {
+    "url": "https://github.com/Chaitanya-Keyal/satprobe/issues"
+  },
   "type": "module",
   "repository": {
     "type": "git",
