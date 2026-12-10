@@ -51,7 +51,9 @@ function asInt(v: unknown): bigint | undefined {
 }
 
 const sats = (msat: bigint): string =>
-  msat % 1000n === 0n ? `${(msat / 1000n).toLocaleString('en-US')} sats` : `${msat} msat`;
+  msat % 1000n === 0n
+    ? `${(msat / 1000n).toLocaleString('en-US')} ${msat === 1000n ? 'sat' : 'sats'}`
+    : `${msat} msat`;
 
 export async function checkLnaddr(
   user: string,

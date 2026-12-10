@@ -41,7 +41,7 @@ export const sats = (msat: bigint): string =>
   msat === 1000n
     ? '1 sat'
     : msat % 1000n === 0n
-      ? `${(msat / 1000n).toLocaleString('en-US')} sats`
+      ? `${(msat / 1000n).toLocaleString('en-US')} ${msat === 1000n ? 'sat' : 'sats'}`
       : `${msat} msat`;
 
 const iso = (unixSeconds: number): string => {
