@@ -178,6 +178,9 @@ describe('checkNostr', () => {
     const r = await checkNostr('alice', 'example.com', {
       fetch: fakeFetch({ [NOSTR]: { body: { names: { alice: 'npub1abc' } }, headers: CORS } })
     });
+    const c = byId(r.checks)['nostr.shape'];
+    expect(c?.level).toBe('fail');
+    expect(c?.message).toContain('is an npub');
   });
 
   test('a redirect warns, because NIP-05 clients ignore redirects', async () => {

@@ -329,7 +329,6 @@ export function offerChecks(
     if (expiry <= nowS) {
       checks.push(check('offer.expiry-vs-ttl', 'fail', `The offer expired on ${when(expiry)}.`));
     } else if (maxCacheTtl !== undefined && nowS + maxCacheTtl > expiry) {
-      const room = expiry - nowS;
       checks.push(
         check(
           'offer.expiry-vs-ttl',
