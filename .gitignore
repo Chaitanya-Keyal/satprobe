@@ -1,0 +1,19 @@
+node_modules
+dist
+*.tsbuildinfo
+coverage
+
+# WASM build output and cache (rebuilt from the pinned dnssec-prover source)
+/src/wasm
+/vendor/dnssec-prover/.cache
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+!.env.example
+/site/.svelte-kit
+/site/build

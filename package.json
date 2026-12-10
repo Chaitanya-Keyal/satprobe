@@ -1,0 +1,61 @@
+{
+  "name": "satprobe",
+  "version": "0.0.0",
+  "description": "Check a Bitcoin payment name (BIP 353), Lightning Address and Nostr name, and see why one fails.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Chaitanya-Keyal/satprobe.git"
+  },
+  "keywords": [
+    "bitcoin",
+    "bip353",
+    "lightning",
+    "lightning-address",
+    "nostr",
+    "nip05",
+    "dnssec",
+    "bolt12"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "satprobe": "dist/cli/main.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
+    },
+    "./wasm": "./dist/wasm/dnssec_prover_wasm_bg.wasm"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && bun scripts/copy-wasm.ts",
+    "build:wasm": "vendor/dnssec-prover/build.sh",
+    "test": "bun test test/",
+    "test:live": "SATPROBE_LIVE=1 bun test test/live",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "format": "prettier --write .",
+    "lint": "prettier --check . && eslint ."
+  },
+  "dependencies": {
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "bun-types": "^1.4.5",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

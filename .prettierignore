@@ -1,0 +1,8 @@
+dist
+node_modules
+bun.lock
+vendor/dnssec-prover/Cargo.lock
+site/.svelte-kit
+site/build
+test/vectors
+src/wasm
