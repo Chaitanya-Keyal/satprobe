@@ -1,4 +1,4 @@
-export { probe, type ProbeOptions, type ProbeResult } from './probe.js';
+export { probe, nameChecks, type ProbeOptions, type ProbeResult } from './probe.js';
 export type {
   Check,
   Detail,

@@ -20,7 +20,7 @@ export interface ProbeOptions {
   inBrowser?: boolean;
   now?: Date;
   /** Called as each scheme finishes, so a UI can fill in the report as it goes. */
-  onScheme?: (scheme: Scheme, checks: Check[]) => void;
+  onScheme?: (summary: SchemeSummary, checks: Check[]) => void;
 }
 
 export interface ProbeResult {
@@ -32,7 +32,7 @@ export interface ProbeResult {
   nostr?: NostrResult;
 }
 
-function nameChecks(n: ParsedName): Check[] {
+export function nameChecks(n: ParsedName): Check[] {
   const checks: Check[] = [];
   const shown = `${n.userUnicode ?? n.user}@${n.domainUnicode ?? n.domain}`;
   const details: Detail[] = [{ label: 'Name', value: shown }];
@@ -143,17 +143,17 @@ export async function probe(input: string, opts: ProbeOptions): Promise<ProbeRes
       );
     }
     r.checks = checks;
-    onScheme?.('bip353', checks);
+    onScheme?.(summarise('bip353', checks, r.exists), checks);
     return r;
   });
   const lnaddrP = web
     ? checkLnaddr(name.user, name.domain, { inBrowser, ...fetchOpt }).then(
-        (r) => (onScheme?.('lnaddr', r.checks), r)
+        (r) => (onScheme?.(summarise('lnaddr', r.checks, r.exists), r.checks), r)
       )
     : undefined;
   const nostrP = web
     ? checkNostr(name.user, name.domain, { inBrowser, ...fetchOpt }).then(
-        (r) => (onScheme?.('nostr', r.checks), r)
+        (r) => (onScheme?.(summarise('nostr', r.checks, r.exists), r.checks), r)
       )
     : undefined;
 
