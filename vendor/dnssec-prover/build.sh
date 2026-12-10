@@ -39,7 +39,8 @@ cp "$here/Cargo.lock" "$src/wasmpack/Cargo.lock"
 (
   cd "$src/wasmpack"
   # Reproducible paths in the binary, whatever the checkout location.
-  RUSTFLAGS="--remap-path-prefix=$src=/dnssec-prover --remap-path-prefix=$HOME=/home" \
+  # rustc applies the last matching remap, so the most specific path goes last.
+  RUSTFLAGS="--remap-path-prefix=$HOME=/home --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo --remap-path-prefix=$src=/dnssec-prover" \
     cargo build --locked --release --target wasm32-unknown-unknown
 )
 
