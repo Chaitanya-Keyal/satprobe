@@ -6,3 +6,5 @@ site/.svelte-kit
 site/build
 test/vectors
 src/wasm
+site/bun.lock
+site/static

@@ -1,0 +1,98 @@
+@import 'tailwindcss';
+
+/* bits-ui 2 marks state with data-state="…"; the generated components use these short variants. */
+@custom-variant data-checked (&[data-state='checked']);
+@custom-variant data-unchecked (&[data-state='unchecked']);
+@custom-variant data-open (&[data-state='open'], &[data-state='delayed-open'], &[data-state='instant-open']);
+@custom-variant data-closed (&[data-state='closed']);
+
+/* Light and dark follow the system setting; light-dark() picks the value per scheme. */
+:root {
+  color-scheme: light dark;
+
+  --background: light-dark(#f6f7f9, #0f1217);
+  --foreground: light-dark(#16181d, #e7e9ee);
+  --card: light-dark(#ffffff, #161a21);
+  --card-foreground: var(--foreground);
+  --popover: light-dark(#16181d, #e7e9ee);
+  --popover-foreground: light-dark(#f6f7f9, #0f1217);
+  --primary: light-dark(#16181d, #e7e9ee);
+  --primary-foreground: light-dark(#f6f7f9, #0f1217);
+  --secondary: light-dark(#eceef2, #1e232b);
+  --secondary-foreground: var(--foreground);
+  --muted: light-dark(#eceef2, #1e232b);
+  --muted-foreground: light-dark(#5b6270, #98a0ae);
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --destructive: light-dark(#b42318, #f07167);
+  --border: light-dark(#dce0e6, #2a303a);
+  --input: light-dark(#c9ced6, #343b47);
+  --ring: light-dark(#3b6fb6, #7da7db);
+  --radius: 0.5rem;
+
+  /* Check results. Always paired with an icon and a word, never colour alone. */
+  --pass: light-dark(#1f7a4d, #4cc38a);
+  --warn: light-dark(#9a5b00, #e0a23a);
+  --fail: light-dark(#b42318, #f07167);
+  --info: light-dark(#2f5c8f, #7da7db);
+  --skip: var(--muted-foreground);
+}
+
+@theme inline {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-pass: var(--pass);
+  --color-warn: var(--warn);
+  --color-fail: var(--fail);
+  --color-info: var(--info);
+  --color-skip: var(--skip);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
