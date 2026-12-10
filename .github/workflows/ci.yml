@@ -28,6 +28,8 @@ jobs:
           second=$(sha256sum src/wasm/dnssec_prover_wasm_bg.wasm | cut -d' ' -f1)
           echo "wasm sha256: $first"
           test "$first" = "$second"
+      - name: compare with the committed hash
+        run: sha256sum -c vendor/dnssec-prover/wasm.sha256
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wasm
