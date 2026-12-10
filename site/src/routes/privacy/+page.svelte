@@ -27,8 +27,8 @@
     satprobe has no server of its own, no accounts, no analytics and no cookies. Every check runs in
     your browser. GitHub Pages hosts the files and sees the usual details of any page visit, such as
     your IP address and browser. It never sees the name you check: in a link like
-    <span class="font-mono">satprobe.okaybro.dev/#alice@example.com</span>, browsers keep everything
-    after the <span class="font-mono">#</span> to themselves.
+    <span class="font-mono break-all">satprobe.okaybro.dev/#alice@example.com</span>, browsers keep
+    everything after the <span class="font-mono">#</span> to themselves.
   </p>
 
   <h2>Your DNS resolver</h2>

@@ -56,7 +56,7 @@
 </script>
 
 <section class="mt-4 rounded-lg border bg-card p-4" aria-labelledby="invoice-heading">
-  <h4 id="invoice-heading" class="text-sm font-medium">Fetch an invoice</h4>
+  <h3 id="invoice-heading" class="text-sm font-medium">Fetch an invoice</h3>
   <p class="mt-1 text-sm text-muted-foreground">
     Asks the server for an invoice the way a wallet does before paying. Nothing is paid, but the
     invoice may show up as unpaid in the owner&rsquo;s wallet until it expires.

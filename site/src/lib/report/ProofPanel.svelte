@@ -36,7 +36,7 @@
 </script>
 
 <section class="mt-4 rounded-lg border bg-card p-4" aria-labelledby="proof-heading">
-  <h4 id="proof-heading" class="text-sm font-medium">Proof</h4>
+  <h3 id="proof-heading" class="text-sm font-medium">Proof</h3>
   <p class="mt-1 text-sm text-muted-foreground">
     The signed records a wallet needs to check this name offline, in RFC 9102 format ({proof.length}
     bytes).
