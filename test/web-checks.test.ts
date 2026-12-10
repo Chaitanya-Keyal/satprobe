@@ -67,11 +67,13 @@ describe('checkLnaddr', () => {
     expect(byId(r.checks)['lnaddr.reachable']?.level).toBe('info');
   });
 
-  test('in a browser, a network error may be CORS and the fix says so', async () => {
+  test('in a browser, a network error may be CORS, so it is not called a failure', async () => {
     const r = await checkLnaddr('alice', 'example.com', { fetch: fakeFetch({}), inBrowser: true });
     const c = byId(r.checks)['lnaddr.reachable'];
-    expect(c?.message).toContain('blocks requests from web pages');
-    expect(c?.fix).toContain('Access-Control-Allow-Origin');
+    expect(r.exists).toBe(false);
+    expect(c?.level).toBe('info');
+    expect(c?.message).toContain("doesn't allow requests from web pages");
+    expect(c?.details?.some((d) => d.value === 'npx satprobe alice@example.com')).toBe(true);
     expect(byId(r.checks)['lnaddr.cors']).toBeUndefined();
   });
 

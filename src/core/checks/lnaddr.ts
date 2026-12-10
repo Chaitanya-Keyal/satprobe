@@ -76,10 +76,17 @@ export async function checkLnaddr(
     }
     if (res.kind === 'unreachable' && inBrowser) {
       checks.push(
-        check('reachable', 'fail', `${domain} is unreachable or blocks requests from web pages.`, {
-          details: [{ label: 'URL', value: url, mono: true }],
-          fix: 'Run `npx satprobe` to tell these apart. If the server is up, it needs to send `Access-Control-Allow-Origin: *` (LUD-01).'
-        })
+        check(
+          'reachable',
+          'info',
+          `No Lightning Address found at ${user}@${domain}. If there is one, its server doesn't allow requests from web pages, so browser wallets can't use it either.`,
+          {
+            details: [
+              { label: 'URL', value: url, mono: true },
+              { label: 'Tell these apart', value: `npx satprobe ${user}@${domain}`, mono: true }
+            ]
+          }
+        )
       );
       return { checks, exists: false };
     }

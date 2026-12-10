@@ -57,10 +57,23 @@ export async function checkNostr(
       );
       return { checks, exists: false };
     }
-    const message =
-      res.kind === 'unreachable' && inBrowser
-        ? `${domain} is unreachable or blocks requests from web pages.`
-        : res.message;
+    if (res.kind === 'unreachable' && inBrowser) {
+      checks.push(
+        check(
+          'reachable',
+          'info',
+          `No Nostr name found at ${user}@${domain}. If there is one, its server doesn't allow requests from web pages, so web clients can't read it either.`,
+          {
+            details: [
+              { label: 'URL', value: url, mono: true },
+              { label: 'Tell these apart', value: `npx satprobe ${user}@${domain}`, mono: true }
+            ]
+          }
+        )
+      );
+      return { checks, exists: false };
+    }
+    const message = res.message;
     checks.push(
       check('reachable', 'fail', message, { details: [{ label: 'URL', value: url, mono: true }] })
     );
