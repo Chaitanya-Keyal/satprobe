@@ -54,6 +54,8 @@
       };
   let view = $state<View>({ kind: 'none' });
   let running = $state(false);
+  /** The button stays off until the page's scripts run; a plain form submit would do nothing. */
+  let ready = $state(false);
   let announce = $state('');
   let run = 0;
 
@@ -136,6 +138,7 @@
   }
 
   onMount(() => {
+    ready = true;
     const fromHash = decodeURIComponent(location.hash.slice(1));
     if (fromHash) {
       input = fromHash;
@@ -190,7 +193,7 @@
         aria-invalid={inputError ? 'true' : undefined}
         aria-describedby={inputError ? 'name-error' : 'name-hint'}
       />
-      <Button type="submit" class="h-11 px-4" disabled={running}>
+      <Button type="submit" class="h-11 px-4" disabled={running || !ready}>
         {#if running}<LoaderCircle class="animate-spin" aria-hidden="true" />{:else}<Search
             aria-hidden="true"
           />{/if}
